@@ -8,6 +8,8 @@
 #include <vector>
 
 #include "sioms/domain/Batch.h"
+#include "sioms/domain/Customer.h"
+#include "sioms/domain/Order.h"
 #include "sioms/domain/Product.h"
 #include "sioms/domain/StockMovement.h"
 #include "sioms/domain/Supplier.h"
@@ -80,6 +82,35 @@ class IStockMovementRepository : public IRepository<StockMovement> {
 public:
     /** @brief Returns movement history for a product in chronological/insertion order. */
     virtual std::vector<StockMovement> findByProductId(const std::string& productId) const = 0;
+};
+
+/**
+ * @brief Customer repository interface.
+ */
+class ICustomerRepository : public IRepository<Customer> {
+public:
+    /** @brief Searches customers by case-insensitive name or phone substring. */
+    virtual std::vector<Customer> searchByName(const std::string& query) const = 0;
+};
+
+/**
+ * @brief PurchaseOrder repository interface.
+ */
+class IPurchaseOrderRepository : public IRepository<PurchaseOrder> {
+public:
+    /** @brief Returns all purchase orders for a supplier. */
+    virtual std::vector<PurchaseOrder> findBySupplierId(const std::string& supplierId) const = 0;
+};
+
+/**
+ * @brief SalesOrder repository interface.
+ */
+class ISalesOrderRepository : public IRepository<SalesOrder> {
+public:
+    /** @brief Returns all sales orders for a customer. */
+    virtual std::vector<SalesOrder> findByCustomerId(const std::string& customerId) const = 0;
+    /** @brief Returns all sales orders created by a user. */
+    virtual std::vector<SalesOrder> findByCreator(const std::string& username) const = 0;
 };
 
 }  // namespace sioms
