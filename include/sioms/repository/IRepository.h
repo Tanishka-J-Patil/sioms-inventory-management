@@ -9,7 +9,9 @@
 
 #include "sioms/domain/Batch.h"
 #include "sioms/domain/Customer.h"
+#include "sioms/domain/Invoice.h"
 #include "sioms/domain/Order.h"
+#include "sioms/domain/Payment.h"
 #include "sioms/domain/Product.h"
 #include "sioms/domain/StockMovement.h"
 #include "sioms/domain/Supplier.h"
@@ -111,6 +113,24 @@ public:
     virtual std::vector<SalesOrder> findByCustomerId(const std::string& customerId) const = 0;
     /** @brief Returns all sales orders created by a user. */
     virtual std::vector<SalesOrder> findByCreator(const std::string& username) const = 0;
+};
+
+/**
+ * @brief Invoice repository interface supporting salesOrderId lookup for R10 idempotency.
+ */
+class IInvoiceRepository : public IRepository<Invoice> {
+public:
+    /** @brief Finds the invoice generated for a given salesOrderId, if any. */
+    virtual std::optional<Invoice> findBySalesOrderId(const std::string& salesOrderId) const = 0;
+};
+
+/**
+ * @brief Payment repository interface.
+ */
+class IPaymentRepository : public IRepository<Payment> {
+public:
+    /** @brief Returns all payments applied to an invoice. */
+    virtual std::vector<Payment> findByInvoiceId(const std::string& invoiceId) const = 0;
 };
 
 }  // namespace sioms
