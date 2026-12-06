@@ -41,7 +41,7 @@ Always run commands from the project root in **PowerShell** (all scripts quote p
 & ".\scripts\build.ps1" -Preset "mingw-debug"
 & ".\scripts\build.ps1" -Preset "mingw-release"
 
-# 2. Run all GoogleTest unit & integration tests (27/27)
+# 2. Run all 29 GoogleTest unit & integration tests (core + Web API)
 & ".\scripts\test.ps1" -Preset "mingw-debug"
 
 # 3. Restore demo seed data (30 products, 5 suppliers, 10 customers)
@@ -50,12 +50,16 @@ Always run commands from the project root in **PowerShell** (all scripts quote p
 # 4. Run the interactive console application
 & ".\build\mingw-release\sioms.exe" "data"
 
-# 5. Run coverage (requires Python + pip install gcovr)
+# 5. Build and start the Web UI server at http://localhost:8080
+& ".\scripts\run-web.ps1"
+
+# 6. Run coverage (requires Python + pip install gcovr)
 & ".\scripts\coverage.ps1" -Preset "mingw-coverage"
 
-# 6. Run benchmarks & 100k-op stress test (Release)
+# 7. Run core & concurrent Web API benchmarks (Release)
 & ".\build\mingw-release\sioms_stress.exe"
 & ".\build\mingw-release\sioms_benchmark.exe"
+& ".\build\mingw-release\sioms_web_benchmark.exe"
 ```
 
 ### Default Login
@@ -64,7 +68,38 @@ Always run commands from the project root in **PowerShell** (all scripts quote p
 
 ---
 
+## Web UI
+
+SIOMS includes an embedded C++17 HTTP REST server (`sioms_web.exe` using `cpp-httplib` and `nlohmann/json`) serving a zero-bundler HTML/CSS/ES6 single-page application from `web/` against `/api/*` endpoints (synchronized by a single service mutex).
+
+```powershell
+& ".\scripts\reset-demo.ps1"
+& ".\scripts\run-web.ps1"
+# Open http://localhost:8080 in your browser
+```
+
+- **Role-Based Views**: `Administrator` accesses all 12 views (Dashboard, Products, Suppliers, Customers, Inventory & Movements, Purchase Orders, Sales Orders, Invoices & Payments, Stock Alerts, Reports, Users, Audit Log); `SalesOperator` sees only permitted views and own sales/reports.
+- **Interactive Features**: Searchable/sortable/paginated tables, multi-item Sales Order builder with live paise totals & educational GST, printable invoices (`Print Invoice` button), and a 7-day sales & COGS profit Chart.js bar chart.
+- **API Reference**: See [docs/api.md](docs/api.md).
+
+### Screenshots
+> _[Screenshot Placeholder: Dashboard — KPI Cards & 7-Day COGS Chart (`#450920` / `#FFF1E6` Theme)]_  
+> _[Screenshot Placeholder: Multi-Item Sales Order Builder & Printable Invoice View]_
+
+### Web UI Demo Script
+1. Run `& ".\scripts\reset-demo.ps1"` and `& ".\scripts\run-web.ps1"`, then open `http://localhost:8080`.
+2. **Login & Forced Password Change**: Sign in with `admin` / `admin123`, then set a new password (e.g., `Admin#2026`).
+3. **Dashboard**: Inspect KPI cards and the 7-day sales/profit chart.
+4. **Products**: Add `P2001` (`Mechanical Numpad`, Electronic, Buy `800.00`, Sell `1299.00`, Qty `0`, Min `5`, Warranty `12`).
+5. **Purchase Orders**: Create & place a PO from `S1001` for `50` units of `P2001` at `800.00`, then click **Receive** and enter `30` (partial delivery -> status `PartiallyReceived`).
+6. **Sales Orders**: Open **Sales Orders**, select `C1001`, add `5` units of `P2001`, observe the live payable total (`Rs. 7,664.10`), and submit with **Confirm Immediately**.
+7. **Invoices & Print**: Click **Invoice** on the confirmed order (or generate it in **Invoices & Payments**), click **View / Print / Pay**, verify `Print Invoice`, and record a full/partial payment via Cash, UPI, or Card.
+8. **Reports**: Open **Reports** to verify today's Net Revenue (`Rs. 6,495.00`), COGS (`Rs. 4,000.00`), and Gross Profit (`Rs. 2,495.00`).
+
+---
+
 ## Documentation & Diagrams
+- [REST API Reference](docs/api.md)
 - [Requirements Specification](docs/requirements.md)
 - [Class Responsibilities](docs/class-responsibilities.md)
 - [Core Workflows](docs/workflows.md)

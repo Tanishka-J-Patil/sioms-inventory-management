@@ -146,4 +146,9 @@ if(SIOMS_BUILD_BENCHMARKS)
 
     add_executable(sioms_stress "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/sioms_stress.cpp")
     target_link_libraries(sioms_stress PRIVATE sioms_core sioms_warnings)
+
+    if(TARGET sioms_web_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/sioms_web_benchmark.cpp")
+        add_executable(sioms_web_benchmark "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/sioms_web_benchmark.cpp")
+        target_link_libraries(sioms_web_benchmark PRIVATE sioms_web_core sioms_warnings)
+    endif()
 endif()
