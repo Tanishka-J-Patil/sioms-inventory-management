@@ -1,0 +1,31 @@
+# Build outputs
+build/
+cmake-build-*/
+out/
+
+# Compiled binaries and artifacts
+*.exe
+*.dll
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.ilk
+*.gcda
+*.gcno
+*.gcov
+coverage*.xml
+coverage*.html
+
+# IDE & OS
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Runtime temporary files
+data/*.tmp
+*.log

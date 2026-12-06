@@ -1,0 +1,29 @@
+# SIOMS Architectural & Engineering Decisions
+
+## D1: Compiler & Toolchain Selection on Windows
+- **Decision**: Support MinGW-w64 (`g++` 16.2.0 WinLibs UCRT + Ninja) as the primary verified toolchain in `CMakePresets.json` (`mingw-debug`, `mingw-release`, `mingw-coverage`). Include `msvc-debug` / `msvc-release` presets marked as untested.
+- **Reason**: An older `C:\MinGW\bin\g++.exe` on the system PATH failed with `{Illegal System DLL Relocation}`; `CMakePresets.json` and `scripts/*.ps1` prepend the WinLibs `mingw64/bin` directory so builds resolve cleanly without modifying system-wide PATH.
+
+## D2: Monetary Precision & Formatting (`int64_t` Paise)
+- **Decision**: All monetary values are stored in `int64_t` paise (`1 Rs = 100 paise`). Formatting outputs `"Rs. 1,234.50"` (standard thousands comma grouping with 2 decimal digits).
+- **Reason**: Eliminates IEEE-754 floating-point drift across taxes, discounts, COGS, and partial payments.
+
+## D3: Tax & Discount Rounding Rule
+- **Decision**: Line discount and GST use basis points (`100 bps = 1%`, e.g., `1800 bps = 18%` GST). For each line item:
+  1. `lineGross = unitPricePaise * quantity`
+  2. `lineDiscount = (lineGross * discountBps + 5000) / 10000` (half-up integer rounding)
+  3. `lineNet = lineGross - lineDiscount`
+  4. `lineGst = (lineNet * gstBps + 5000) / 10000` (half-up integer rounding)
+  5. `lineTotal = lineNet + lineGst`
+- **Reason**: Deterministic per-line half-up integer rounding ensures invoice line totals always sum identically to the invoice grand total.
+
+## D4: COGS Accounting for Gross Profit (R12)
+- **Decision**: When stock is received via Purchase Orders (or seeded batches), each `Batch` records `unitCostPaise`. When a `SalesOrder` is confirmed, FEFO/FIFO batch deduction records the exact weighted average unit cost of the consumed units into `OrderItem::cogsUnitCostPaise`. Gross profit = `sum(lineNetRevenue) - sum(quantity * cogsUnitCostPaise)`.
+- **Reason**: Handles mixed purchase costs over time accurately rather than using a naive `totalSales - totalPurchases` or current product price.
+
+## D5: Cancel Idempotency vs Double-Cancel Guard (R6)
+- **Decision**: Cancelling a `Confirmed` sales order restores stock once and sets status to `Cancelled`. Calling `cancelOrder` a second time throws `InvalidOrderStateException` and makes zero inventory mutations.
+- **Reason**: Enforces strict state-machine integrity while guaranteeing stock can never be double-restored.
+
+## D6: CSV Schema & Escaping
+- **Decision**: Each CSV starts with `# schema_version=1` on line 1, followed by column headers on line 2. Fields containing `,`, `"`, `\r`, or `\n` are wrapped in double quotes with internal `"` doubled (`""`). Saves write to `<path>.tmp` and atomically replace via `std::filesystem::rename`.

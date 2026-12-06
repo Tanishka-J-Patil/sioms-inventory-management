@@ -1,0 +1,182 @@
+@startuml SIOMS_Class_Diagram
+skinparam backgroundColor #FFF1E6
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #450920
+    ArrowColor #450920
+    HeaderBackgroundColor #450920
+    HeaderFontColor #FFF1E6
+    FontColor #33242A
+}
+skinparam package {
+    BackgroundColor #FFF1E6
+    BorderColor #E8D5CA
+    FontColor #450920
+}
+
+package "sioms::domain" {
+    class Date
+    class Money
+    abstract class Product {
+        -id_: string
+        -name_: string
+        -purchasePricePaise_: int64_t
+        -sellingPricePaise_: int64_t
+        -quantity_: int
+        -minStockLevel_: int
+        -active_: bool
+        +getType(): string*
+        +describe(): string*
+        +isSellable(Date): bool*
+        +clone(): unique_ptr<Product>*
+        +operator<(Product)
+        +operator==(Product)
+    }
+    class ElectronicProduct {
+        -warrantyMonths_: int
+    }
+    class PerishableProduct {
+        -defaultShelfLifeDays_: int
+    }
+    class GeneralProduct
+
+    Product <|-- ElectronicProduct
+    Product <|-- PerishableProduct
+    Product <|-- GeneralProduct
+
+    class Batch {
+        -batchId_: string
+        -productId_: string
+        -expiryDate_: Date
+        -remainingQty_: int
+        -unitCostPaise_: int64_t
+    }
+    class StockMovement {
+        -movementId_: string
+        -productId_: string
+        -delta_: int
+        -reason_: MovementReason
+        -referenceId_: string
+        -date_: Date
+    }
+    class Supplier
+    class Customer
+
+    class OrderItem {
+        -productId_: string
+        -quantity_: int
+        -unitPricePaise_: int64_t
+        -discountBps_: int
+        -gstBps_: int
+    }
+    abstract class Order {
+        -orderId_: string
+        -createdDate_: Date
+        -items_: vector<OrderItem>
+    }
+    class PurchaseOrder {
+        -supplierId_: string
+        -status_: PurchaseOrderStatus
+        -receivedQuantities_: map<string, int>
+    }
+    class SalesOrder {
+        -customerId_: string
+        -createdByUser_: string
+        -status_: SalesOrderStatus
+    }
+    Order <|-- PurchaseOrder
+    Order <|-- SalesOrder
+    Order *-- "1..*" OrderItem
+
+    interface IPaymentMethod {
+        +methodName(): string*
+        +validate(int64_t amountPaise): bool*
+    }
+    class CashPayment
+    class UpiPayment
+    class CardPayment
+    IPaymentMethod <|.. CashPayment
+    IPaymentMethod <|.. UpiPayment
+    IPaymentMethod <|.. CardPayment
+
+    class Invoice
+    class Payment
+    class User
+    class AuditEntry
+    class AppConfig
+}
+
+package "sioms::repository" {
+    interface "IRepository<T>" as IRepo
+    class CsvProductRepository
+    class CsvSupplierRepository
+    class CsvCustomerRepository
+    class CsvBatchRepository
+    class CsvStockMovementRepository
+    class CsvPurchaseOrderRepository
+    class CsvSalesOrderRepository
+    class CsvInvoiceRepository
+    class CsvPaymentRepository
+    class CsvUserRepository
+    class CsvAuditRepository
+    class CsvConfigRepository
+
+    IRepo <|.. CsvProductRepository
+    IRepo <|.. CsvSupplierRepository
+    IRepo <|.. CsvCustomerRepository
+    IRepo <|.. CsvBatchRepository
+    IRepo <|.. CsvStockMovementRepository
+    IRepo <|.. CsvPurchaseOrderRepository
+    IRepo <|.. CsvSalesOrderRepository
+    IRepo <|.. CsvInvoiceRepository
+    IRepo <|.. CsvPaymentRepository
+    IRepo <|.. CsvUserRepository
+    IRepo <|.. CsvAuditRepository
+}
+
+package "sioms::service" {
+    class AuthService
+    class AuditService
+    class ProductService
+    class SupplierService
+    class CustomerService
+    class InventoryService
+    class AlertService
+    class PurchaseOrderService
+    class SalesOrderService
+    class BillingService
+    class ReportService
+}
+
+package "sioms::ui" {
+    class Theme
+    class ConsoleIO
+    class Application
+}
+
+Application --> AuthService
+Application --> ProductService
+Application --> SupplierService
+Application --> CustomerService
+Application --> InventoryService
+Application --> AlertService
+Application --> PurchaseOrderService
+Application --> SalesOrderService
+Application --> BillingService
+Application --> ReportService
+
+SalesOrderService --> InventoryService
+SalesOrderService --> ProductService
+SalesOrderService --> CustomerService
+PurchaseOrderService --> InventoryService
+PurchaseOrderService --> ProductService
+PurchaseOrderService --> SupplierService
+BillingService --> SalesOrderService
+AlertService --> InventoryService
+AlertService --> ProductService
+ReportService --> SalesOrderService
+ReportService --> PurchaseOrderService
+ReportService --> InventoryService
+ReportService --> ProductService
+
+@enduml
