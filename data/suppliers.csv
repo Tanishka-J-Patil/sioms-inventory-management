@@ -1,0 +1,7 @@
+# schema_version=1
+id,company,contact_person,phone,email,address,supplied_product_ids
+S1001,Apex Tech Distributors,Rohan Mehta,9811011001,sales@apextech.in,Nehru Place New Delhi,P1001;P1002;P1003;P1004;P1005;P1006
+S1002,Horizon Peripherals Ltd,Ananya Iyer,9822022002,orders@horizonp.in,Indiranagar Bengaluru,P1007;P1008;P1009;P1010
+S1003,GreenValley Dairy & Foods,Vikram Singh,9833033003,supply@greenvalley.in,Karnal Haryana,P1011;P1013;P1015;P1016;P1018;P1019
+S1004,Sunrise Artisan Bakery & Bev,Meera Nair,9844044004,hello@sunrisebakery.in,Bandra West Mumbai,P1012;P1014;P1017;P1020
+S1005,Metro Office & Packaging,Karan Kapoor,9855055005,dispatch@metrooffice.in,Okhla Phase II New Delhi,P1021;P1022;P1023;P1024;P1025;P1026;P1027;P1028;P1029;P1030

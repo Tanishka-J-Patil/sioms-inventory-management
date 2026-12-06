@@ -57,6 +57,12 @@ if(SIOMS_BUILD_TESTS)
     include(CTest)
     enable_testing()
     include(FetchContent)
+    if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_GOOGLETEST AND
+       EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/googletest-src/CMakeLists.txt")
+        set(FETCHCONTENT_SOURCE_DIR_GOOGLETEST
+            "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/googletest-src"
+            CACHE PATH "Cached GoogleTest source")
+    endif()
     FetchContent_Declare(
         googletest
         GIT_REPOSITORY https://github.com/google/googletest.git

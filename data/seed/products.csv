@@ -1,0 +1,32 @@
+# schema_version=1
+id,type,name,category,purchase_price_paise,selling_price_paise,quantity,min_stock_level,active,warranty_months,shelf_life_days
+P1001,Electronic,Wireless Optical Mouse,Peripherals,45000,79900,25,10,1,12,0
+P1002,Electronic,Mechanical Keyboard TKL,Peripherals,180000,299900,14,5,1,24,0
+P1003,Electronic,USB-C Fast Charger 65W,Accessories,95000,149900,3,8,1,12,0
+P1004,Electronic,HDMI 2.1 Braided Cable 2m,Cables,25000,49900,45,10,1,6,0
+P1005,Electronic,27-inch IPS Monitor,Displays,1150000,1599900,6,3,1,36,0
+P1006,Electronic,1080p Webcam with Mic,Peripherals,120000,199900,0,5,1,12,0
+P1007,Electronic,Bluetooth Earbuds Pro,Audio,160000,249900,18,6,1,12,0
+P1008,Electronic,Gigabit 8-Port Switch,Networking,110000,179900,9,4,1,24,0
+P1009,Electronic,NVMe SSD 1TB,Storage,420000,599900,12,5,1,60,0
+P1010,Electronic,Surge Protector 6-Socket,Power,45000,74900,22,8,1,24,0
+P1011,Perishable,Organic Whole Milk 1L,Dairy,5200,6800,30,10,1,0,7
+P1012,Perishable,Artisan Sourdough Loaf,Bakery,7500,12000,12,5,1,0,4
+P1013,Perishable,Greek Yogurt Cup 400g,Dairy,8500,13000,20,8,1,0,10
+P1014,Perishable,Cold Pressed Orange Juice 500ml,Beverages,6000,9500,24,10,1,0,14
+P1015,Perishable,Cheddar Cheese Block 200g,Dairy,14000,21000,16,6,1,0,30
+P1016,Perishable,Fresh Paneer 250g,Dairy,7000,10500,4,10,1,0,5
+P1017,Perishable,Arabica Cold Brew Bottle 300ml,Beverages,9000,15000,28,8,1,0,21
+P1018,Perishable,Salted Farm Butter 500g,Dairy,19500,27500,15,5,1,0,45
+P1019,Perishable,Brown Farm Eggs 12-Pack,Poultry,8000,11500,18,6,1,0,14
+P1020,Perishable,Multigrain Sandwich Bread,Bakery,4000,6000,22,8,1,0,5
+P1021,General,A4 Copier Paper 500 Sheets,Stationery,21000,29500,60,15,1,0,0
+P1022,General,Ballpoint Pen Box (20ct),Stationery,12000,18000,40,10,1,0,0
+P1023,General,Spiral Ruled Notebook A4,Stationery,6500,11000,85,20,1,0,0
+P1024,General,Stainless Steel Water Bottle 1L,Kitchen,32000,54900,19,8,1,0,0
+P1025,General,Microfiber Cleaning Cloth (5pk),Cleaning,9500,16000,35,10,1,0,0
+P1026,General,Heavy Duty Packing Tape 6-Roll,Packaging,18000,28000,28,10,1,0,0
+P1027,General,Corrugated Shipping Box Medium,Packaging,3500,5500,120,25,1,0,0
+P1028,General,Ergonomic Desk Mat XL,Office,42000,69900,11,5,1,0,0
+P1029,General,Whiteboard Marker Set (4ct),Stationery,8000,13000,5,10,1,0,0
+P1030,General,LED Desk Lamp Foldable,Office,55000,89900,16,6,1,0,0

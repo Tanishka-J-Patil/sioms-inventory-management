@@ -1,0 +1,12 @@
+# schema_version=1
+id,name,phone,email,address
+C1001,Aarav Sharma,9810001001,aarav.sharma@example.com,Sector 18 Noida
+C1002,Priya Patel,9810001002,priya.patel@example.com,Navrangpura Ahmedabad
+C1003,BlueLotus Cafe,9810001003,orders@bluelotus.in,Hauz Khas New Delhi
+C1004,Siddharth Verma,9810001004,s.verma@example.com,Koregaon Park Pune
+C1005,Neha Kulkarni,9810001005,neha.k@example.com,Jayanagar Bengaluru
+C1006,Sunrise Mart Retail,9810001006,procurement@sunrisemart.in,Salt Lake Kolkata
+C1007,Devansh Gupta,9810001007,devansh.g@example.com,Malviya Nagar Jaipur
+C1008,Kavya Reddy,9810001008,kavya.r@example.com,Banjara Hills Hyderabad
+C1009,PixelCraft Studio,9810001009,accounts@pixelcraft.in,Andheri West Mumbai
+C1010,Walk-In Retail Customer,9000000000,walkin@sioms.local,Store Counter

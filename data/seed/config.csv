@@ -1,0 +1,8 @@
+# schema_version=1
+key,value
+default_gst_bps,1800
+alert_expiry_days,7
+high_stock_multiplier,3
+target_stock_multiplier,2
+default_discount_bps,0
+storage_backend,csv
