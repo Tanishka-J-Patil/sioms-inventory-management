@@ -22,18 +22,42 @@ try {
     }
 
     $BuildDir = Join-Path "$ProjectRoot" "build\$Preset"
-    Write-Host "Generating gcov/gcovr coverage report from $BuildDir"
+    Write-Host "Generating gcov/gcovr line & branch coverage report from $BuildDir"
     & python -m gcovr `
         --root "$ProjectRoot" `
         --object-directory "$BuildDir" `
-        --filter "$ProjectRoot\src\domain" `
-        --filter "$ProjectRoot\src\service" `
-        --filter "$ProjectRoot\src\repository" `
-        --filter "$ProjectRoot\src\util" `
-        --filter "$ProjectRoot\src\ui" `
+        --filter "src/domain/.*" `
+        --filter "src/service/.*" `
         --gcov-executable "gcov.exe" `
-        --branches `
-        --txt-metric line
+        --txt-metric line `
+        --txt-summary
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host ""
+    Write-Host "--- Domain + Service Branch Coverage ---"
+    & python -m gcovr `
+        --root "$ProjectRoot" `
+        --object-directory "$BuildDir" `
+        --filter "src/domain/.*" `
+        --filter "src/service/.*" `
+        --gcov-executable "gcov.exe" `
+        --txt-metric branch `
+        --txt-summary
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host ""
+    Write-Host "--- Overall Codebase (Domain + Service + Repository + Util + UI) ---"
+    & python -m gcovr `
+        --root "$ProjectRoot" `
+        --object-directory "$BuildDir" `
+        --filter "src/domain/.*" `
+        --filter "src/service/.*" `
+        --filter "src/repository/.*" `
+        --filter "src/util/.*" `
+        --filter "src/ui/.*" `
+        --gcov-executable "gcov.exe" `
+        --txt-metric line `
+        --txt-summary
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 finally {
