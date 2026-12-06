@@ -3,9 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIOMS Web UI</title>
+  <title>SIOMS — Smart Inventory &amp; Order Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <h1>SIOMS Web Server Running</h1>
+  <!-- Login / First-Login Password Change View -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-badge">SIOMS</span>
+        <h1>Smart Inventory &amp; Order Management</h1>
+        <p>Sign in to access warehouse, sales, billing, and analytics.</p>
+      </div>
+      <div id="auth-alert" class="alert hidden"></div>
+
+      <form id="login-form" class="stack">
+        <label>
+          <span>Username</span>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="admin" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form id="force-password-form" class="stack hidden">
+        <div class="alert alert-info">Security policy requires changing your temporary password on first login.</div>
+        <label>
+          <span>New Password</span>
+          <input type="password" id="force-new-pass" required minlength="4" />
+        </label>
+        <label>
+          <span>Confirm New Password</span>
+          <input type="password" id="force-confirm-pass" required minlength="4" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Update Password &amp; Continue</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Authenticated App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-badge">SIOMS</span>
+          <span>Inventory &amp; Orders</span>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close Menu">&times;</button>
+      </div>
+      <nav id="nav-links" class="nav-links"></nav>
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <strong id="sidebar-user">user</strong>
+          <span id="sidebar-role">Role</span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline-light btn-block">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Open Menu">&#9776;</button>
+        <h2 id="page-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <span id="topbar-date" class="muted"></span>
+        </div>
+      </header>
+
+      <div id="global-toast" class="alert hidden"></div>
+      <section id="page-content" class="page-content"></section>
+    </div>
+  </div>
 </body>
 </html>
