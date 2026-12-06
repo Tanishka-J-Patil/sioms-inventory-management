@@ -37,3 +37,22 @@
   - `UnusuallyHighStock`: `minStockLevel > 0 && quantity > minStockLevel * highStockMultiplier` (strictly above the multiple; equal to `minStockLevel * multiplier` does not trigger)
   - Replenishment suggestion: `max(0, targetStock - currentStock)` where default `targetStock = minStockLevel * 2`.
 
+## D8: Web API Exception-to-HTTP Status Mapping
+- **Decision**: Map existing custom domain exceptions at the `ApiController` boundary as follows:
+  - `InvalidQuantityException` / malformed JSON -> `400 Bad Request`
+  - `AuthenticationException` / missing or expired Bearer token -> `401 Unauthorized`
+  - `PermissionDeniedException` / forced first-login password change gate -> `403 Forbidden`
+  - Missing resource ID (`findById` returns `std::nullopt`) -> `404 Not Found`
+  - `DuplicateIdException`, `InvalidOrderStateException`, `InsufficientStockException`, `ExpiredProductException` -> `409 Conflict`
+  - `StorageException` / unexpected error -> `500 Internal Server Error`
+
+## D9: Web Session Management Without Modifying Services
+- **Decision**: Rather than modifying `AuthService` (frozen per constraint), `WebSessionManager` creates one authenticated `AuthService` instance per Bearer token (`std::shared_ptr<AuthService>`) and binds the active request's `AuthService` to a `WebPermissionContext : public IPermissionChecker` under the global API mutex. This preserves salted SHA-256 verification, role checks, and `mustChangePassword` tracking with zero changes to domain, service, or repository code.
+
+## D10: Web Concurrency Synchronization
+- **Decision**: Wrap all service/repository invocations inside `ApiController` with a single `std::mutex` so concurrent `cpp-httplib` worker threads cannot interleave in-memory stock mutations or atomic CSV file renames.
+
+## D11: Web UI Stack & Monetary Representation
+- **Decision**: Serve static plain HTML/CSS/ES6 JS from `web/` (Chart.js via CDN for the dashboard sales chart) with zero Node/bundler dependencies. API payloads exchange exact `int64_t` paise fields (e.g. `sellingPricePaise`, `totalPaise`) alongside formatted `"Rs. ..."` display strings so the web client never introduces floating-point money drift.
+
+

@@ -55,6 +55,57 @@ endif()
 add_executable(sioms "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 target_link_libraries(sioms PRIVATE sioms_core sioms_warnings)
 
+# Web dependencies (header-only cpp-httplib + nlohmann/json)
+include(FetchContent)
+if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_HTTPLIB AND
+   EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/httplib-src/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_HTTPLIB
+        "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/httplib-src"
+        CACHE PATH "Cached cpp-httplib source")
+endif()
+set(HTTPLIB_COMPILE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_INSTALL OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_TEST OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    httplib
+    GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
+    GIT_TAG v0.18.3
+)
+
+if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON AND
+   EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/nlohmann_json-src/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON
+        "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw-debug/_deps/nlohmann_json-src"
+        CACHE PATH "Cached nlohmann_json source")
+endif()
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3
+)
+FetchContent_MakeAvailable(httplib nlohmann_json)
+
+file(GLOB_RECURSE SIOMS_WEB_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/web/*.cpp"
+)
+list(FILTER SIOMS_WEB_SOURCES EXCLUDE REGEX ".*web_main\\.cpp$")
+
+if(SIOMS_WEB_SOURCES)
+    add_library(sioms_web_core STATIC ${SIOMS_WEB_SOURCES})
+    target_include_directories(sioms_web_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    target_link_libraries(sioms_web_core PUBLIC sioms_core sioms_warnings httplib::httplib nlohmann_json::nlohmann_json)
+    if(WIN32)
+        target_compile_definitions(sioms_web_core PUBLIC _WIN32_WINNT=0x0A00)
+        target_link_libraries(sioms_web_core PUBLIC ws2_32)
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/web/web_main.cpp")
+        add_executable(sioms_web "${CMAKE_CURRENT_SOURCE_DIR}/src/web/web_main.cpp")
+        target_link_libraries(sioms_web PRIVATE sioms_web_core sioms_warnings)
+    endif()
+endif()
+
 # Tests via GoogleTest FetchContent
 if(SIOMS_BUILD_TESTS)
     include(CTest)
@@ -80,6 +131,9 @@ if(SIOMS_BUILD_TESTS)
     if(SIOMS_TEST_SOURCES)
         add_executable(sioms_tests ${SIOMS_TEST_SOURCES})
         target_link_libraries(sioms_tests PRIVATE sioms_core sioms_warnings GTest::gtest_main)
+        if(TARGET sioms_web_core)
+            target_link_libraries(sioms_tests PRIVATE sioms_web_core)
+        endif()
         include(GoogleTest)
         gtest_discover_tests(sioms_tests)
     endif()
