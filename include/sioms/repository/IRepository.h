@@ -7,7 +7,9 @@
 #include <string>
 #include <vector>
 
+#include "sioms/domain/Batch.h"
 #include "sioms/domain/Product.h"
+#include "sioms/domain/StockMovement.h"
 #include "sioms/domain/Supplier.h"
 
 namespace sioms {
@@ -60,6 +62,24 @@ class ISupplierRepository : public IRepository<Supplier> {
 public:
     /** @brief Searches suppliers by case-insensitive company or contact name substring. */
     virtual std::vector<Supplier> searchByName(const std::string& query) const = 0;
+};
+
+/**
+ * @brief Batch repository interface supporting FEFO lookups by product ID.
+ */
+class IBatchRepository : public IRepository<Batch> {
+public:
+    /** @brief Returns all batches for a product sorted by earliest expiry date first (FEFO). */
+    virtual std::vector<Batch> findByProductId(const std::string& productId) const = 0;
+};
+
+/**
+ * @brief Stock movement ledger repository interface.
+ */
+class IStockMovementRepository : public IRepository<StockMovement> {
+public:
+    /** @brief Returns movement history for a product in chronological/insertion order. */
+    virtual std::vector<StockMovement> findByProductId(const std::string& productId) const = 0;
 };
 
 }  // namespace sioms

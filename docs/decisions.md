@@ -27,3 +27,13 @@
 
 ## D6: CSV Schema & Escaping
 - **Decision**: Each CSV starts with `# schema_version=1` on line 1, followed by column headers on line 2. Fields containing `,`, `"`, `\r`, or `\n` are wrapped in double quotes with internal `"` doubled (`""`). Saves write to `<path>.tmp` and atomically replace via `std::filesystem::rename`.
+
+## D7: Smart Alert Threshold Boundaries
+- **Decision**:
+  - `OutOfStock`: `quantity == 0`
+  - `LowStock`: `0 < quantity <= minStockLevel` (triggers at and below `minStockLevel`; `minStockLevel + 1` is normal)
+  - `Expired`: `expiryDate < today` (daysUntil < 0)
+  - `ExpiringSoon`: `0 <= today.daysUntil(expiryDate) <= expiryWarningDays` (triggers on `today` up to and including `N` days ahead; `N + 1` does not trigger)
+  - `UnusuallyHighStock`: `minStockLevel > 0 && quantity > minStockLevel * highStockMultiplier` (strictly above the multiple; equal to `minStockLevel * multiplier` does not trigger)
+  - Replenishment suggestion: `max(0, targetStock - currentStock)` where default `targetStock = minStockLevel * 2`.
+
