@@ -14,6 +14,8 @@
 #include "sioms/domain/Product.h"
 #include "sioms/domain/StockMovement.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/AuditService.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -44,6 +46,9 @@ public:
     InventoryService(std::shared_ptr<IProductRepository> productRepo,
                      std::shared_ptr<IBatchRepository> batchRepo,
                      std::shared_ptr<IStockMovementRepository> movementRepo);
+
+    /** @brief Attaches optional permission checker and audit service. */
+    void attachGovernance(std::shared_ptr<IPermissionChecker> checker, AuditService* audit);
 
     /**
      * @brief Adds stock from a purchase receipt, creating a Batch and StockMovement(Receipt).
@@ -132,6 +137,8 @@ private:
     std::shared_ptr<IProductRepository> productRepo_;
     std::shared_ptr<IBatchRepository> batchRepo_;
     std::shared_ptr<IStockMovementRepository> movementRepo_;
+    std::shared_ptr<IPermissionChecker> checker_;
+    AuditService* audit_ = nullptr;
     mutable std::uint64_t nextSeq_ = 1;
 
     std::string generateId(const std::string& prefix) const;

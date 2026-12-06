@@ -37,6 +37,12 @@ InventoryService::InventoryService(std::shared_ptr<IProductRepository> productRe
     nextSeq_ = static_cast<std::uint64_t>(batchRepo_->count() + movementRepo_->count()) + 1ULL;
 }
 
+void InventoryService::attachGovernance(std::shared_ptr<IPermissionChecker> checker,
+                                        AuditService* audit) {
+    checker_ = std::move(checker);
+    audit_ = audit;
+}
+
 std::string InventoryService::generateId(const std::string& prefix) const {
     std::ostringstream oss;
     oss << prefix << '-' << std::setw(6) << std::setfill('0') << nextSeq_++;
@@ -76,6 +82,7 @@ Batch InventoryService::receiveStock(const std::string& productId,
                                      const std::optional<Date>& expiryDate,
                                      const std::string& referenceId,
                                      const std::string& notes) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageInventory);
     if (qty <= 0 || unitCostPaise < 0) {
         throw InvalidQuantityException("Receipt quantity must be > 0 and cost >= 0");
     }
@@ -249,6 +256,7 @@ SaleDeductionResult InventoryService::deductForSale(const std::string& productId
                                                     int qty,
                                                     const Date& today,
                                                     const std::string& referenceId) {
+    if (checker_) checker_->requirePermission(ServiceAction::CreateSalesOrder);
     auto tx = beginTransaction();
     auto res = stageSaleDeduction(tx, productId, qty, today, referenceId);
     commitTransaction(tx);
@@ -259,6 +267,7 @@ void InventoryService::recordDamaged(const std::string& productId,
                                      int qty,
                                      const Date& date,
                                      const std::string& notes) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageInventory);
     if (qty <= 0) {
         throw InvalidQuantityException("Damaged quantity must be positive");
     }
@@ -284,6 +293,10 @@ void InventoryService::recordDamaged(const std::string& productId,
     }
     product->deductStock(qty);
     commitTransaction(tx);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "DAMAGED_STOCK",
+                       productId, "Qty: -" + std::to_string(qty));
+    }
 }
 
 void InventoryService::recordReturn(const std::string& productId,
@@ -291,6 +304,7 @@ void InventoryService::recordReturn(const std::string& productId,
                                     const Date& date,
                                     const std::string& referenceId,
                                     const std::string& notes) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageInventory);
     if (qty <= 0) {
         throw InvalidQuantityException("Return quantity must be positive");
     }
@@ -308,25 +322,34 @@ void InventoryService::recordReturn(const std::string& productId,
     tx.pendingMovements.emplace_back(generateId("MOV"), productId, retBatch.batchId(), qty,
                                      MovementReason::Returned, referenceId, date, notes);
     commitTransaction(tx);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "RETURN_STOCK",
+                       productId, "Qty: +" + std::to_string(qty));
+    }
 }
 
 std::vector<StockMovement> InventoryService::getMovementHistory(const std::string& productId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     return movementRepo_->findByProductId(productId);
 }
 
 std::vector<StockMovement> InventoryService::getAllMovements() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     return movementRepo_->findAll();
 }
 
 std::vector<Batch> InventoryService::getBatchesForProduct(const std::string& productId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     return batchRepo_->findByProductId(productId);
 }
 
 std::vector<Batch> InventoryService::getAllBatches() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     return batchRepo_->findAll();
 }
 
 std::vector<std::shared_ptr<Product>> InventoryService::getLowStockProducts() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     std::vector<std::shared_ptr<Product>> out;
     for (const auto& p : productRepo_->findAll()) {
         if (p->isActive() && p->quantity() > 0 && p->quantity() <= p->minStockLevel()) {
@@ -337,6 +360,7 @@ std::vector<std::shared_ptr<Product>> InventoryService::getLowStockProducts() co
 }
 
 std::vector<std::shared_ptr<Product>> InventoryService::getOutOfStockProducts() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewInventory);
     std::vector<std::shared_ptr<Product>> out;
     for (const auto& p : productRepo_->findAll()) {
         if (p->isActive() && p->quantity() == 0) {

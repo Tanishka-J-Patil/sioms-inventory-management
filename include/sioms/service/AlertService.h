@@ -7,6 +7,7 @@
 
 #include "sioms/domain/Date.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -52,6 +53,9 @@ public:
     AlertService(std::shared_ptr<IProductRepository> productRepo,
                  std::shared_ptr<IBatchRepository> batchRepo);
 
+    /** @brief Attaches optional permission checker. */
+    void setPermissionChecker(std::shared_ptr<IPermissionChecker> checker);
+
     /**
      * @brief Evaluates all active products and batches against alert thresholds on today.
      * @param today Reference date for expiry evaluation.
@@ -72,6 +76,7 @@ public:
 private:
     std::shared_ptr<IProductRepository> productRepo_;
     std::shared_ptr<IBatchRepository> batchRepo_;
+    std::shared_ptr<IPermissionChecker> checker_;
 };
 
 }  // namespace sioms

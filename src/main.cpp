@@ -1,18 +1,23 @@
 #include <iostream>
+#include <string>
 
-namespace sioms {
+#include "sioms/ui/Application.h"
+#include "sioms/ui/ConsoleIO.h"
+#include "sioms/ui/Theme.h"
 
-/**
- * @brief Returns the application banner title.
- * @return Banner title string.
- */
-const char* appTitle() {
-    return "SMART INVENTORY & ORDER MANAGEMENT";
-}
-
-}  // namespace sioms
-
-int main() {
-    std::cout << sioms::appTitle() << " - Phase 0 Skeleton\n";
+int main(int argc, char* argv[]) {
+    sioms::Theme::initialize(false);
+    std::string dataDir = "data";
+    if (argc > 1 && argv[1] != nullptr) {
+        dataDir = argv[1];
+    }
+    sioms::ConsoleIO io(std::cin, std::cout);
+    try {
+        sioms::Application app(dataDir, io);
+        app.run();
+    } catch (const std::exception& ex) {
+        io.printError(std::string("Fatal application error: ") + ex.what());
+        return 1;
+    }
     return 0;
 }

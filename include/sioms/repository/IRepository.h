@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "sioms/domain/AuditEntry.h"
 #include "sioms/domain/Batch.h"
 #include "sioms/domain/Customer.h"
 #include "sioms/domain/Invoice.h"
@@ -15,6 +16,7 @@
 #include "sioms/domain/Product.h"
 #include "sioms/domain/StockMovement.h"
 #include "sioms/domain/Supplier.h"
+#include "sioms/domain/User.h"
 
 namespace sioms {
 
@@ -131,6 +133,22 @@ class IPaymentRepository : public IRepository<Payment> {
 public:
     /** @brief Returns all payments applied to an invoice. */
     virtual std::vector<Payment> findByInvoiceId(const std::string& invoiceId) const = 0;
+};
+
+/**
+ * @brief User repository interface.
+ */
+class IUserRepository : public IRepository<User> {
+public:
+};
+
+/**
+ * @brief Audit log repository interface.
+ */
+class IAuditRepository : public IRepository<AuditEntry> {
+public:
+    /** @brief Returns all audit entries performed by a given username. */
+    virtual std::vector<AuditEntry> findByUsername(const std::string& username) const = 0;
 };
 
 }  // namespace sioms

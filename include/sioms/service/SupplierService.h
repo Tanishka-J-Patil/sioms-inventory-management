@@ -8,6 +8,8 @@
 
 #include "sioms/domain/Supplier.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/AuditService.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -18,6 +20,9 @@ class SupplierService {
 public:
     /** @brief Constructs SupplierService with injected repository. */
     explicit SupplierService(std::shared_ptr<ISupplierRepository> repo);
+
+    /** @brief Attaches optional permission checker and audit service. */
+    void attachGovernance(std::shared_ptr<IPermissionChecker> checker, AuditService* audit);
 
     /**
      * @brief Registers a new supplier, rejecting duplicate IDs (R2).
@@ -44,6 +49,8 @@ public:
 
 private:
     std::shared_ptr<ISupplierRepository> repo_;
+    std::shared_ptr<IPermissionChecker> checker_;
+    AuditService* audit_ = nullptr;
 };
 
 }  // namespace sioms

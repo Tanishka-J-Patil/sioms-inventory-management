@@ -15,11 +15,18 @@ SalesOrderService::SalesOrderService(std::shared_ptr<ISalesOrderRepository> soRe
       productRepo_(std::move(productRepo)),
       inventoryService_(inventoryService) {}
 
+void SalesOrderService::attachGovernance(std::shared_ptr<IPermissionChecker> checker,
+                                         AuditService* audit) {
+    checker_ = std::move(checker);
+    audit_ = audit;
+}
+
 SalesOrder SalesOrderService::createOrder(const std::string& orderId,
                                           const std::string& customerId,
                                           const std::string& createdByUser,
                                           const std::vector<OrderItem>& items,
                                           const Date& createdDate) {
+    if (checker_) checker_->requirePermission(ServiceAction::CreateSalesOrder);
     if (soRepo_->exists(orderId)) {
         throw DuplicateIdException("Duplicate sales order ID: " + orderId);
     }
@@ -42,6 +49,7 @@ SalesOrder SalesOrderService::createOrder(const std::string& orderId,
 SalesOrder SalesOrderService::confirmOrder(const std::string& orderId,
                                            const Date& today,
                                            std::function<void()> preCommitHook) {
+    if (checker_) checker_->requirePermission(ServiceAction::CreateSalesOrder);
     auto opt = soRepo_->findById(orderId);
     if (!opt.has_value()) {
         throw InvalidQuantityException("Sales order not found: " + orderId);
@@ -59,10 +67,15 @@ SalesOrder SalesOrderService::confirmOrder(const std::string& orderId,
     inventoryService_.commitTransaction(tx);
 
     soRepo_->save(soCopy);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "CONFIRM_SALE", orderId,
+                       soCopy.customerId());
+    }
     return soCopy;
 }
 
 SalesOrder SalesOrderService::cancelOrder(const std::string& orderId, const Date& today) {
+    if (checker_) checker_->requirePermission(ServiceAction::CreateSalesOrder);
     auto opt = soRepo_->findById(orderId);
     if (!opt.has_value()) {
         throw InvalidQuantityException("Sales order not found: " + orderId);
@@ -81,10 +94,15 @@ SalesOrder SalesOrderService::cancelOrder(const std::string& orderId, const Date
     }
 
     soRepo_->save(soCopy);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "CANCEL_SALE", orderId,
+                       wasConfirmed ? "Stock restored" : "Draft cancelled");
+    }
     return soCopy;
 }
 
 SalesOrder SalesOrderService::markCompleted(const std::string& orderId) {
+    if (checker_) checker_->requirePermission(ServiceAction::CreateSalesOrder);
     auto opt = soRepo_->findById(orderId);
     if (!opt.has_value()) {
         throw InvalidQuantityException("Sales order not found: " + orderId);
@@ -96,19 +114,33 @@ SalesOrder SalesOrderService::markCompleted(const std::string& orderId) {
 }
 
 std::optional<SalesOrder> SalesOrderService::findById(const std::string& orderId) const {
-    return soRepo_->findById(orderId);
+    if (checker_) checker_->requirePermission(ServiceAction::ViewOwnSalesOrders);
+    auto opt = soRepo_->findById(orderId);
+    if (opt && checker_ && opt->createdByUser() != checker_->activeUsername()) {
+        checker_->requirePermission(ServiceAction::ViewAllSalesOrders);
+    }
+    return opt;
 }
 
 std::vector<SalesOrder> SalesOrderService::getOrdersByCustomer(
     const std::string& customerId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewAllSalesOrders);
     return soRepo_->findByCustomerId(customerId);
 }
 
 std::vector<SalesOrder> SalesOrderService::getOrdersByUser(const std::string& username) const {
+    if (checker_) {
+        if (username == checker_->activeUsername()) {
+            checker_->requirePermission(ServiceAction::ViewOwnSalesOrders);
+        } else {
+            checker_->requirePermission(ServiceAction::ViewAllSalesOrders);
+        }
+    }
     return soRepo_->findByCreator(username);
 }
 
 std::vector<SalesOrder> SalesOrderService::listAll() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewAllSalesOrders);
     return soRepo_->findAll();
 }
 

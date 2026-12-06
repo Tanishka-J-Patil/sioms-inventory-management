@@ -9,6 +9,8 @@
 
 #include "sioms/domain/Product.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/AuditService.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -17,11 +19,11 @@ namespace sioms {
  */
 class ProductService {
 public:
-    /**
-     * @brief Constructs ProductService with an injected product repository.
-     * @param repo Non-owning or shared reference to IProductRepository.
-     */
+    /** @brief Constructs ProductService with an injected product repository. */
     explicit ProductService(std::shared_ptr<IProductRepository> repo);
+
+    /** @brief Attaches optional permission checker and audit service. */
+    void attachGovernance(std::shared_ptr<IPermissionChecker> checker, AuditService* audit);
 
     /**
      * @brief Registers a new product, rejecting duplicate IDs (R2) or invalid bounds (R3).
@@ -89,6 +91,8 @@ public:
 
 private:
     std::shared_ptr<IProductRepository> repo_;
+    std::shared_ptr<IPermissionChecker> checker_;
+    AuditService* audit_ = nullptr;
 };
 
 }  // namespace sioms

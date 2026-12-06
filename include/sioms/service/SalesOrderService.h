@@ -10,7 +10,9 @@
 #include "sioms/domain/Date.h"
 #include "sioms/domain/Order.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/AuditService.h"
 #include "sioms/service/InventoryService.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -24,6 +26,9 @@ public:
                       std::shared_ptr<ICustomerRepository> customerRepo,
                       std::shared_ptr<IProductRepository> productRepo,
                       InventoryService& inventoryService);
+
+    /** @brief Attaches optional permission checker and audit service. */
+    void attachGovernance(std::shared_ptr<IPermissionChecker> checker, AuditService* audit);
 
     /**
      * @brief Creates a SalesOrder in Draft state (does NOT deduct stock yet).
@@ -70,6 +75,8 @@ private:
     std::shared_ptr<ICustomerRepository> customerRepo_;
     std::shared_ptr<IProductRepository> productRepo_;
     InventoryService& inventoryService_;
+    std::shared_ptr<IPermissionChecker> checker_;
+    AuditService* audit_ = nullptr;
 };
 
 }  // namespace sioms

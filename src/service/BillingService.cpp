@@ -20,6 +20,12 @@ BillingService::BillingService(std::shared_ptr<IInvoiceRepository> invoiceRepo,
       customerRepo_(std::move(customerRepo)),
       productRepo_(std::move(productRepo)) {}
 
+void BillingService::attachGovernance(std::shared_ptr<IPermissionChecker> checker,
+                                      AuditService* audit) {
+    checker_ = std::move(checker);
+    audit_ = audit;
+}
+
 std::string BillingService::nextInvoiceId(const Date& date) const {
     const std::string prefix = "INV-" + date.toCompactString() + "-";
     int maxSeq = 0;
@@ -46,6 +52,7 @@ std::string BillingService::nextPaymentId() const {
 }
 
 Invoice BillingService::generateInvoice(const std::string& salesOrderId, const Date& issueDate) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     // R10: Return existing invoice idempotently without duplicating.
     if (auto existing = invoiceRepo_->findBySalesOrderId(salesOrderId)) {
         return *existing;
@@ -78,6 +85,10 @@ Invoice BillingService::generateInvoice(const std::string& salesOrderId, const D
     Invoice inv(nextInvoiceId(issueDate), so.orderId(), so.customerId(), issueDate,
                 subtotal, discount, gst, total, 0, initStatus);
     invoiceRepo_->save(inv);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "GENERATE_INVOICE",
+                       inv.invoiceId(), salesOrderId);
+    }
     return inv;
 }
 
@@ -85,6 +96,7 @@ Invoice BillingService::recordPayment(const std::string& invoiceId,
                                       std::int64_t amountPaise,
                                       const IPaymentMethod& method,
                                       const Date& paymentDate) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     if (!method.validate(amountPaise)) {
         throw InvalidQuantityException("Invalid payment details or amount for " +
                                          method.methodName());
@@ -114,22 +126,27 @@ Invoice BillingService::recordPayment(const std::string& invoiceId,
 }
 
 std::optional<Invoice> BillingService::findById(const std::string& invoiceId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     return invoiceRepo_->findById(invoiceId);
 }
 
 std::optional<Invoice> BillingService::findBySalesOrderId(const std::string& salesOrderId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     return invoiceRepo_->findBySalesOrderId(salesOrderId);
 }
 
 std::vector<Invoice> BillingService::listAllInvoices() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     return invoiceRepo_->findAll();
 }
 
 std::vector<Payment> BillingService::getPaymentsForInvoice(const std::string& invoiceId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     return paymentRepo_->findByInvoiceId(invoiceId);
 }
 
 std::string BillingService::formatConsoleInvoice(const std::string& invoiceId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManageBilling);
     auto invOpt = invoiceRepo_->findById(invoiceId);
     if (!invOpt.has_value()) {
         throw InvalidQuantityException("Invoice not found: " + invoiceId);

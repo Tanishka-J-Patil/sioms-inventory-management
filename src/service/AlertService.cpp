@@ -9,8 +9,13 @@ AlertService::AlertService(std::shared_ptr<IProductRepository> productRepo,
                            std::shared_ptr<IBatchRepository> batchRepo)
     : productRepo_(std::move(productRepo)), batchRepo_(std::move(batchRepo)) {}
 
+void AlertService::setPermissionChecker(std::shared_ptr<IPermissionChecker> checker) {
+    checker_ = std::move(checker);
+}
+
 std::vector<StockAlert> AlertService::evaluateAlerts(const Date& today,
                                                      const AlertConfig& config) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ViewAlerts);
     std::vector<StockAlert> alerts;
     for (const auto& p : productRepo_->findAll()) {
         if (!p->isActive()) {

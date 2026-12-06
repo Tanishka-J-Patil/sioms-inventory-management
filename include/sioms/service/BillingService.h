@@ -12,6 +12,8 @@
 #include "sioms/domain/Payment.h"
 #include "sioms/domain/PaymentMethod.h"
 #include "sioms/repository/IRepository.h"
+#include "sioms/service/AuditService.h"
+#include "sioms/service/PermissionContext.h"
 
 namespace sioms {
 
@@ -26,6 +28,9 @@ public:
                    std::shared_ptr<ISalesOrderRepository> salesOrderRepo,
                    std::shared_ptr<ICustomerRepository> customerRepo,
                    std::shared_ptr<IProductRepository> productRepo);
+
+    /** @brief Attaches optional permission checker and audit service. */
+    void attachGovernance(std::shared_ptr<IPermissionChecker> checker, AuditService* audit);
 
     /**
      * @brief Generates an Invoice for a Confirmed/Completed SalesOrder, or returns existing one (R10).
@@ -60,6 +65,8 @@ private:
     std::shared_ptr<ISalesOrderRepository> salesOrderRepo_;
     std::shared_ptr<ICustomerRepository> customerRepo_;
     std::shared_ptr<IProductRepository> productRepo_;
+    std::shared_ptr<IPermissionChecker> checker_;
+    AuditService* audit_ = nullptr;
 
     std::string nextInvoiceId(const Date& date) const;
     std::string nextPaymentId() const;

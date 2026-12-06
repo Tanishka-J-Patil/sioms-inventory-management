@@ -15,11 +15,18 @@ PurchaseOrderService::PurchaseOrderService(std::shared_ptr<IPurchaseOrderReposit
       productRepo_(std::move(productRepo)),
       inventoryService_(inventoryService) {}
 
+void PurchaseOrderService::attachGovernance(std::shared_ptr<IPermissionChecker> checker,
+                                            AuditService* audit) {
+    checker_ = std::move(checker);
+    audit_ = audit;
+}
+
 PurchaseOrder PurchaseOrderService::createOrder(const std::string& orderId,
                                                 const std::string& supplierId,
                                                 const std::vector<OrderItem>& items,
                                                 const Date& createdDate,
                                                 const std::string& notes) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     if (poRepo_->exists(orderId)) {
         throw DuplicateIdException("Duplicate purchase order ID: " + orderId);
     }
@@ -40,6 +47,7 @@ PurchaseOrder PurchaseOrderService::createOrder(const std::string& orderId,
 }
 
 PurchaseOrder PurchaseOrderService::placeOrder(const std::string& orderId) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     auto opt = poRepo_->findById(orderId);
     if (!opt.has_value()) {
         throw InvalidQuantityException("Purchase order not found: " + orderId);
@@ -47,6 +55,9 @@ PurchaseOrder PurchaseOrderService::placeOrder(const std::string& orderId) {
     PurchaseOrder po = *opt;
     po.place();
     poRepo_->save(po);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "PLACE_PO", orderId, "");
+    }
     return po;
 }
 
@@ -54,6 +65,7 @@ PurchaseOrder PurchaseOrderService::receiveStock(const std::string& orderId,
                                                  const std::map<std::string, int>& receivedByProduct,
                                                  const Date& receivedDate,
                                                  const std::map<std::string, Date>& expiryDates) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     if (receivedByProduct.empty()) {
         throw InvalidQuantityException("No received items specified");
     }
@@ -85,10 +97,15 @@ PurchaseOrder PurchaseOrderService::receiveStock(const std::string& orderId,
     }
 
     poRepo_->save(poCopy);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "RECEIVE_PO", orderId,
+                       PurchaseOrder::statusToString(poCopy.status()));
+    }
     return poCopy;
 }
 
 PurchaseOrder PurchaseOrderService::cancelOrder(const std::string& orderId) {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     auto opt = poRepo_->findById(orderId);
     if (!opt.has_value()) {
         throw InvalidQuantityException("Purchase order not found: " + orderId);
@@ -96,19 +113,25 @@ PurchaseOrder PurchaseOrderService::cancelOrder(const std::string& orderId) {
     PurchaseOrder po = *opt;
     po.cancel();
     poRepo_->save(po);
+    if (audit_) {
+        audit_->record(checker_ ? checker_->activeUsername() : "system", "CANCEL_PO", orderId, "");
+    }
     return po;
 }
 
 std::optional<PurchaseOrder> PurchaseOrderService::findById(const std::string& orderId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     return poRepo_->findById(orderId);
 }
 
 std::vector<PurchaseOrder> PurchaseOrderService::getOrdersBySupplier(
     const std::string& supplierId) const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     return poRepo_->findBySupplierId(supplierId);
 }
 
 std::vector<PurchaseOrder> PurchaseOrderService::listAll() const {
+    if (checker_) checker_->requirePermission(ServiceAction::ManagePurchaseOrders);
     return poRepo_->findAll();
 }
 
