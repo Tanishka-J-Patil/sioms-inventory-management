@@ -12,17 +12,21 @@ It is built around **Object-Oriented design**, a **layered architecture**, stric
 
 | 🔐 Login | 📊 Dashboard |
 |---|---|
-| _Add screenshot here_ | _Add screenshot here_ |
+| <img width="1527" height="765" alt="image" src="https://github.com/user-attachments/assets/07b150d1-38fa-4439-acfb-e58ee7faa736" />
+| <img width="1516" height="768" alt="image" src="https://github.com/user-attachments/assets/68d2ce9f-a651-4bd4-945f-2f7c9f20c80c" />
+ |
 
 | 📦 Products & Inventory | 🧾 Invoice |
 |---|---|
-| _Add screenshot here_ | _Add screenshot here_ |
+| <img width="1521" height="775" alt="image" src="https://github.com/user-attachments/assets/074b1a47-fbd5-4801-b9e6-9b6d068b6c97" />
+ | <img width="1512" height="757" alt="image" src="https://github.com/user-attachments/assets/cfc90343-7679-432b-adef-9931fed82a5a" />
+ |
 
 | 🛒 Sales Order | 📈 Reports |
 |---|---|
-| _Add screenshot here_ | _Add screenshot here_ |
-
-> Put images in `docs/images/` and link them here, for example `![Dashboard](docs/images/dashboard.png)`.
+|<img width="1518" height="762" alt="image" src="https://github.com/user-attachments/assets/f40dff1d-08b6-4e04-b3e4-33fb2bcad25d" />
+ | <img width="1500" height="742" alt="image" src="https://github.com/user-attachments/assets/fc39f18b-ca09-4917-aeb8-204b412e7e8e" />
+ |
 
 ---
 
