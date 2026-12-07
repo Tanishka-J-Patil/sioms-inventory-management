@@ -1,7 +1,6 @@
 # schema_version=1
 id,type,name,category,purchase_price_paise,selling_price_paise,quantity,min_stock_level,active,warranty_months,shelf_life_days
-P1001,Electronic,Wireless Optical Mouse,Peripherals,45000,79900,25,10,1,12,0
-P1002,Electronic,Mechanical Keyboard TKL,Peripherals,180000,299900,14,5,1,24,0
+P1002,Electronic,Mechanical Keyboard TKL,Peripherals,180000,299900,17,5,1,24,0
 P1003,Electronic,USB-C Fast Charger 65W,Accessories,95000,149900,3,8,1,12,0
 P1004,Electronic,HDMI 2.1 Braided Cable 2m,Cables,25000,49900,45,10,1,6,0
 P1005,Electronic,27-inch IPS Monitor,Displays,1150000,1599900,6,3,1,36,0

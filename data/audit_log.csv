@@ -1,0 +1,7 @@
+# schema_version=1
+entry_id,date,username,action,target_id,details
+AUD-000001,2026-12-07,admin,WEB_LOGIN,admin,Success
+AUD-000002,2026-12-07,admin,WEB_CHANGE_PASSWORD,admin,
+AUD-000003,2026-12-07,admin,DELETE_PRODUCT,P1001,
+AUD-000004,2026-12-07,admin,UPDATE_PRODUCT,P1002,Mechanical Keyboard TKL
+AUD-000005,2026-12-07,admin,UPDATE_PRODUCT,P1002,Mechanical Keyboard TKL
